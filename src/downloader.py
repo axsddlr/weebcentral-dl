@@ -93,7 +93,7 @@ class WeebCentralDownloader:
                 # Extract chapter type and number from title
                 title = chap.get("title", "")
                 # Match "Chapter 123" or "Episode 456" or "# 789"
-                match = re.search(r'([A-Za-z#]+)\s*([\d\.]+)', title)
+                match = re.search(r'([A-Za-z#]+)\.?\s*(\d+(?:\.\d+)?)', title)
                 if match:
                     chap_type = match.group(1).strip()
                     chap_num = match.group(2)
@@ -112,7 +112,7 @@ class WeebCentralDownloader:
 
         # Fallback to HTML regex parsing
         pattern = re.compile(
-            r'<span class="">([A-Za-z#]+)\s*([\d\.]+)</span>[\s\S]*?value="([A-Z0-9]+)"'
+            r'<span class="">([A-Za-z#]+)\.?\s*(\d+(?:\.\d+)?)</span>[\s\S]*?value="([A-Z0-9]+)"'
         )
         chapters = [
             (m.group(1).strip(), m.group(2), m.group(3))
@@ -395,7 +395,7 @@ class WeebCentralDownloader:
             ):
                 continue
 
-            ct = "" if chap_type in ["Chapter", "#"] else chap_type
+            ct = "" if chap_type in ["Chapter", "#", "No"] else chap_type
             _, chapter_dir_name = get_vol_and_chapter_names(chap_num)
 
             if self.config.zip and self.chapter_already_downloaded(chap_num, out_dir):
