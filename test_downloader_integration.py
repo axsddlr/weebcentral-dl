@@ -60,14 +60,21 @@ class DownloaderIntegrationTests(TestCase):
             max_retries=3,
         )
 
-    def _run_two_chapter_download(self, tmpdir: str, *, rlc: int, max_sleep: int) -> Path:
-        """Drive a 2-chapter download through the real orchestrator with fakes."""
+    def _run_two_chapter_download(
+        self,
+        tmpdir: str,
+        *,
+        rlc: int,
+        max_sleep: int,
+        chapters: list | None = None,
+    ) -> Path:
+        """Drive a chapter download through the real orchestrator with fakes."""
         config = self._build_config(tmpdir)
         config.rlc = rlc
         config.max_sleep = max_sleep
         series_id = "01ABCDEF1234567890ABCDEF99"
         series_title = "Series-Title"
-        chapters = [("Chapter", "1", "CH1"), ("Chapter", "2", "CH2")]
+        chapters = chapters or [("Chapter", "1", "CH1"), ("Chapter", "2", "CH2")]
 
         cover_manager = Mock()
 
@@ -114,6 +121,19 @@ class DownloaderIntegrationTests(TestCase):
 
             self.assertTrue((series_dir / "vol_001.cbz").exists())
             self.assertTrue((series_dir / "vol_002.cbz").exists())
+
+    def test_no_chapter_type_is_omitted_from_archive_name(self):
+        """A "No." label must name the archive vol_431.cbz, not vol_431-No.cbz."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            series_dir = self._run_two_chapter_download(
+                tmpdir,
+                rlc=10,
+                max_sleep=5,
+                chapters=[("No", "431", "CH1")],
+            )
+
+            self.assertTrue((series_dir / "vol_431.cbz").exists())
+            self.assertFalse((series_dir / "vol_431-No.cbz").exists())
 
     def test_process_manga_creates_archives_with_cover(self):
         with tempfile.TemporaryDirectory() as tmpdir:
