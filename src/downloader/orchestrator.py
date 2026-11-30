@@ -107,7 +107,7 @@ class DownloadOrchestrator:
             ):
                 continue
 
-            ct = "" if chap_type in ["Chapter", "#"] else chap_type
+            ct = "" if chap_type in ["Chapter", "#", "No"] else chap_type
             _, chapter_dir_name = get_vol_and_chapter_names(chap_num)
 
             if self.chapter_tracker.chapter_already_downloaded(chap_num, out_dir, series_title):

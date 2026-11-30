@@ -47,7 +47,7 @@ class ChapterFetcher:
         chapters = []
         for chap in data.get("chapters", []):
             title = chap.get("title", "")
-            match = re.search(r'([A-Za-z#]+)\s*([\d\.]+)', title)
+            match = re.search(r'([A-Za-z#]+)\.?\s*(\d+(?:\.\d+)?)', title)
             if match:
                 chap_type = match.group(1).strip()
                 chap_num = match.group(2)
@@ -60,7 +60,7 @@ class ChapterFetcher:
     @staticmethod
     def _parse_html_response(html: str) -> list:
         pattern = re.compile(
-            r'<span class="">([A-Za-z#]+)\s*([\d\.]+)</span>[\s\S]*?value="([A-Z0-9]+)"'
+            r'<span class="">([A-Za-z#]+)\.?\s*(\d+(?:\.\d+)?)</span>[\s\S]*?value="([A-Z0-9]+)"'
         )
         return [
             (m.group(1).strip(), m.group(2), m.group(3))
